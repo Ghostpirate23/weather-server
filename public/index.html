@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Weather Tablet</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(160deg, #1e3c72, #2a5298);
+            color: white;
+            text-align: center;
+        }
+        #city { font-size: 6vw; margin: 0; }   
+        #temp { font-size: 20vw; font-weight: bold; line-height: 1; }  
+        #desc { font-size: 6vw; }  
+        #wind { font-size: 4vw: opacity: 0.8; margin-top: 1vw; } 
+        #credit { position: fixed; bottom: 1vw; font-size: 2vw; opacity: 0.6; } 
+    </style>
+</head>
+<body>
+    <h1 id="city">Loading...</h1>
+    <div id="temp"></div>
+    <div id="desc"></div>
+    <div id="wind">
+    <div id="credit">Weather data by Open-Meteo.com</div>
+
+    <script>
+        // Read the city from the page address, e.g. /?city=Paris
+        const city = new URLSearchParams(location.search).get("city") || "Boston";
+
+        async function update() {
+      try {
+        const response = await fetch("/api/weather?city=" + encodeURIComponent(city));
+        const w = await response.json();
+        if (w.error) {
+          document.getElementById("city").textContent = w.error;
+          return;
+        }
+        document.getElementById("city").textContent = w.city + ", " + w.country;
+        document.getElementById("temp").textContent = w.tempF + "°F";
+        document.getElementById("desc").textContent = w.description;
+        document.getElementById("wind").textContent = "Wind " + w.windMph + " mph";
+      } catch {
+        document.getElementById("city").textContent = "Can't reach the server";
+      }
+    }
+
+    update();
+    setInterval(update, 10 * 60 * 1000); // refresh every 10 minutes
+  </script>
+</body>
+</html>
