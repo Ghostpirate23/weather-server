@@ -59,6 +59,9 @@ async function getWeather(city: string): Promise<Weather> {
     "&current=temperature_2m,weather_code,wind_speed_10m" +
     "&temperature_unit=fahrenheit&wind_speed_unit=mph";
   const data = await (await fetch(weatherUrl)).json();
+  if (!data.current) {
+  throw new Error(data.reason ?? "The weather service sent no data");
+}
 
   const weather: Weather = {
     city: place.name,
